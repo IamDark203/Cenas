@@ -1,0 +1,11 @@
+<!-- Modelo do email de entrada (Supabase → Authentication → Email Templates → Magic Link).
+     Inclui o código de 6 dígitos e o link mágico. -->
+<div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px;margin:auto;color:#1f2933">
+  <h2 style="color:#5b6770">Portal de Marcações · Atlas Copco</h2>
+  <p>Olá,</p>
+  <p>O teu código de acesso é:</p>
+  <p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#007a9e">{{ .Token }}</p>
+  <p>Ou, se preferires, entra diretamente com este link:</p>
+  <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email" style="background:#007a9e;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">Entrar no portal</a></p>
+  <p style="font-size:13px;color:#5b6770">O código e o link expiram dentro de 1 hora. Se não pediste este email, podes ignorá-lo.</p>
+</div>

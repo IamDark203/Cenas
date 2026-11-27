@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --color-brand: var(--brand, #0092bc);
+  --color-brand-strong: var(--brand-strong, #007a9e);
+  --color-brand-deep: var(--brand-deep, #00627f);
+  --color-ink: #1f2933;
+  --color-muted: var(--brand-secondary, #5b6770);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-slate-50 text-ink antialiased;
+}
+
+/* Foco sempre visível para navegação por teclado */
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:shadow;
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: white; }
+  main { padding: 0 !important; max-width: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
