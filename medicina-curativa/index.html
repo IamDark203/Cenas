@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Consultas de Medicina Curativa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap">
 <style>
 /* VOICE: calma, clínica, direta.
    IDEA: a folha de marcações de um consultório — escolher a data, depois a hora.
@@ -15,8 +15,8 @@
 :root {
   --bg: #f7fbfe; --surface: #ffffff; --fg: #1d2f45; --muted: #6a7d92; --line: #e1ebf4;
   --accent: #3b8fd9; --accent-soft: #eaf4fd; --accent-line: #a9cff2; --accent-fg: #ffffff; --taken: #f1f5f9; --danger: #c0574b;
-  --f-display: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
-  --f-body: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
+  --f-display: "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -29,7 +29,7 @@ body {
 .wrap { max-width: 640px; margin: 0 auto; padding-block: 40px 64px; display: grid; gap: 32px; }
 header { display: grid; gap: 8px; }
 .eyebrow { font-size: 13px; color: var(--accent); font-weight: 600; }
-h1 { font-family: var(--f-display); font-weight: 500; font-size: 34px; line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 34px; line-height: 1.1; margin: 0; text-wrap: balance; }
 .lead { color: var(--muted); margin: 0; max-width: 56ch; }
 h2 { font-family: var(--f-display); font-weight: 600; font-size: 18px; margin: 0; }
 section { display: grid; gap: 12px; }
@@ -54,7 +54,7 @@ section { display: grid; gap: 12px; }
 .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; }
 .day { min-height: 76px; padding: 8px 4px; gap: 2px; }
 .day .dow { font-size: 13px; color: var(--muted); }
-.day .num { font-family: var(--f-display); font-size: 26px; font-weight: 500; line-height: 1.1; }
+.day .num { font-family: var(--f-display); font-size: 26px; font-weight: 600; line-height: 1.1; }
 .day[aria-pressed="true"] .dow { color: var(--accent); }
 
 /* Horários: o mesmo cartão e os mesmos mosaicos sem contorno do seletor de datas. */
@@ -65,7 +65,7 @@ section { display: grid; gap: 12px; }
   border: 0; border-radius: 12px; background: transparent; color: var(--fg); font: inherit; cursor: pointer;
   transition: background .15s, color .15s;
 }
-.slot .time { font-family: var(--f-display); font-size: 22px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slot .time { font-family: var(--f-display); font-size: 22px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slot .state { font-size: 13px; color: var(--muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot.free:hover { background: var(--accent-soft); color: var(--accent); }
 .slot.free .state { color: var(--accent); }
@@ -97,7 +97,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
 }
 .mylist .when { font-variant-numeric: tabular-nums; }
-.mylist .when strong { font-family: var(--f-display); font-weight: 500; white-space: nowrap; }
+.mylist .when strong { font-family: var(--f-display); font-weight: 600; white-space: nowrap; }
 .linkbtn { font: inherit; font-size: 14px; color: var(--danger); background: none; border: 0; cursor: pointer; padding: 10px 4px; }
 .empty { color: var(--muted); font-size: 14px; margin: 0; }
 .notice { font-size: 14px; padding: 12px 14px; border-radius: 12px; background: var(--taken); color: var(--muted); margin: 0; }
