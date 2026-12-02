@@ -67,12 +67,12 @@ section { display: grid; gap: 12px; }
 }
 .slot .time { font-family: var(--f-display); font-size: 22px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slot .state { font-size: 13px; color: var(--muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.slot.free:hover { background: var(--bg); }
+.slot.free:hover { background: var(--accent-soft); color: var(--accent); }
 .slot.free .state { color: var(--accent); }
 .slot.taken { cursor: default; }
 .slot.taken .time { color: var(--muted); opacity: .55; }
 .slot.taken.admin { cursor: pointer; }
-.slot.taken.admin:hover { background: var(--bg); }
+.slot.taken.admin:hover { background: var(--accent-soft); }
 .slot.mine { background: var(--accent-soft); color: var(--accent); }
 .slot.mine .state { color: var(--accent); font-weight: 600; }
 .slot.past { opacity: .4; cursor: default; }
