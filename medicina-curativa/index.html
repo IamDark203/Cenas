@@ -57,23 +57,25 @@ section { display: grid; gap: 12px; }
 .day .num { font-family: var(--f-display); font-size: 26px; font-weight: 500; line-height: 1.1; }
 .day[aria-pressed="true"] .dow { color: var(--accent); }
 
-.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 520px) { .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Horários: o mesmo cartão e os mesmos mosaicos sem contorno do seletor de datas. */
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 440px) { .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .slot {
-  display: grid; gap: 4px; text-align: left; padding: 14px; border-radius: 14px; min-height: 44px;
-  border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; cursor: pointer;
-  transition: border-color .15s, background .15s;
+  display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 76px; padding: 8px 4px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--fg); font: inherit; cursor: pointer;
+  transition: background .15s, color .15s;
 }
-.slot .time { font-family: var(--f-display); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.slot .state { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.slot.free:hover { border-color: var(--accent-line); background: var(--accent-soft); }
-.slot.free .state { color: var(--accent); font-weight: 500; }
-.slot.taken { background: var(--taken); cursor: default; }
+.slot .time { font-family: var(--f-display); font-size: 22px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slot .state { font-size: 13px; color: var(--muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot.free:hover { background: var(--bg); }
+.slot.free .state { color: var(--accent); }
+.slot.taken { cursor: default; }
+.slot.taken .time { color: var(--muted); opacity: .55; }
 .slot.taken.admin { cursor: pointer; }
-.slot.taken .time { color: var(--muted); }
-.slot.mine { background: var(--accent-soft); border-color: var(--accent-line); }
+.slot.taken.admin:hover { background: var(--bg); }
+.slot.mine { background: var(--accent-soft); color: var(--accent); }
 .slot.mine .state { color: var(--accent); font-weight: 600; }
-.slot.past { opacity: .45; cursor: default; }
+.slot.past { opacity: .4; cursor: default; }
 .slot:disabled { cursor: default; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -105,10 +107,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.dot { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
-.dot.free { background: var(--surface); border-color: var(--accent); }
-.dot.mine { background: var(--accent); border-color: var(--accent); }
-.dot.taken { background: var(--taken); }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot.free { background: var(--accent-line); }
+.dot.mine { background: var(--accent); }
+.dot.taken { background: var(--line); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -143,7 +145,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         <span><i class="dot taken"></i>Ocupado</span>
       </div>
     </div>
-    <div class="slots" id="slots"></div>
+    <div class="picker">
+      <div class="slots" id="slots"></div>
+    </div>
   </section>
 
   <div class="panel" id="confirm" hidden>
