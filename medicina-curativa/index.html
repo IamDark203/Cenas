@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Consultas de Medicina Curativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+/* VOICE: calma, clínica, direta.
+   IDEA: a folha de marcações de um consultório — escolher a data, depois a hora.
+   PICTURE: a grelha de horários é a própria imagem.
+   COLOUR and TYPE: branco clínico, azul consultório como acento; Outfit + DM Sans.
+   LAYOUT: uma coluna estreita — data, horários, as minhas consultas. */
+:root {
+  --bg: #f5f7fb; --surface: #ffffff; --fg: #15213a; --muted: #5b6782; --line: #dde3ef;
+  --accent: #2a5fc9; --accent-soft: #e6eefc; --accent-fg: #ffffff; --taken: #eef1f6; --danger: #b0473b;
+  --f-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --f-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2d; --fg: #e5eaf5; --muted: #8e9ab3; --line: #263049;
+    --accent: #7aa4f5; --accent-soft: #1a2846; --accent-fg: #0a1222; --taken: #1a2132; --danger: #e48a7e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2d; --fg: #e5eaf5; --muted: #8e9ab3; --line: #263049;
+  --accent: #7aa4f5; --accent-soft: #1a2846; --accent-fg: #0a1222; --taken: #1a2132; --danger: #e48a7e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); overflow-x: clip;
+}
+.wrap { max-width: 640px; margin: 0 auto; padding-block: 40px 64px; display: grid; gap: 32px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 13px; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 500; font-size: 34px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.lead { color: var(--muted); margin: 0; max-width: 56ch; }
+h2 { font-family: var(--f-display); font-weight: 500; font-size: 18px; margin: 0; }
+section { display: grid; gap: 12px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.day {
+  flex: 0 0 auto; display: grid; justify-items: center; gap: 2px; min-width: 66px; padding: 10px 12px; scroll-snap-align: start;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px;
+  font: inherit; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.day:hover { border-color: var(--accent); }
+.day .dow { font-size: 13px; color: var(--muted); }
+.day .num { font-family: var(--f-display); font-size: 20px; font-weight: 500; line-height: 1.1; }
+.day .mon { font-size: 13px; color: var(--muted); text-transform: lowercase; }
+.day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.day[aria-pressed="true"] .dow, .day[aria-pressed="true"] .mon { color: var(--accent-fg); opacity: .85; }
+
+.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 520px) { .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.slot {
+  display: grid; gap: 4px; text-align: left; padding: 14px; border-radius: 14px; min-height: 44px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.slot .time { font-family: var(--f-display); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slot .state { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot.free:hover { border-color: var(--accent); background: var(--accent-soft); }
+.slot.free .state { color: var(--accent); font-weight: 500; }
+.slot.taken { background: var(--taken); cursor: default; }
+.slot.taken.admin { cursor: pointer; }
+.slot.taken .time { color: var(--muted); }
+.slot.mine { background: var(--accent-soft); border-color: var(--accent); }
+.slot.mine .state { color: var(--accent); font-weight: 600; }
+.slot.past { opacity: .45; cursor: default; }
+.slot:disabled { cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 14px; }
+.panel.full { border-color: var(--accent); background: var(--accent-soft); }
+.panel p { margin: 0; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-weight: 600; padding: 10px 18px; min-height: 44px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg);
+}
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.mylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mylist li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.mylist .when { font-variant-numeric: tabular-nums; }
+.mylist .when strong { font-family: var(--f-display); font-weight: 500; white-space: nowrap; }
+.linkbtn { font: inherit; font-size: 14px; color: var(--danger); background: none; border: 0; cursor: pointer; padding: 10px 4px; }
+.empty { color: var(--muted); font-size: 14px; margin: 0; }
+.notice { font-size: 14px; padding: 12px 14px; border-radius: 12px; background: var(--taken); color: var(--muted); margin: 0; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; max-width: calc(100% - 32px);
+}
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
+.dot.free { background: var(--surface); border-color: var(--accent); }
+.dot.mine { background: var(--accent); border-color: var(--accent); }
+.dot.taken { background: var(--taken); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Saúde no trabalho · 2027</span>
+    <h1>Consultas de medicina curativa</h1>
+    <p class="lead">O médico está no escritório em sextas-feiras de manhã, segundo o calendário de 2027. Escolha a data e marque uma consulta de 30 minutos entre as 9h00 e as 13h00. Cada pessoa pode marcar uma consulta por data.</p>
+  </header>
+
+  <p class="notice" id="status">A ligar à agenda partilhada…</p>
+
+  <section aria-labelledby="h-day">
+    <div class="section-head">
+      <h2 id="h-day">Data</h2>
+      <span class="hint" id="day-label"></span>
+    </div>
+    <div class="days" id="days" role="group" aria-label="Escolher data"></div>
+  </section>
+
+  <section aria-labelledby="h-slots">
+    <div class="section-head">
+      <h2 id="h-slots">Horários</h2>
+      <div class="legend">
+        <span><i class="dot free"></i>Livre</span>
+        <span><i class="dot mine"></i>A sua</span>
+        <span><i class="dot taken"></i>Ocupado</span>
+      </div>
+    </div>
+    <div class="slots" id="slots"></div>
+  </section>
+
+  <div class="panel" id="confirm" hidden>
+    <p id="confirm-text"></p>
+    <div class="actions">
+      <button class="btn" id="confirm-yes" type="button">Marcar</button>
+      <button class="btn ghost" id="confirm-no" type="button">Voltar</button>
+    </div>
+  </div>
+
+  <div class="panel" id="admin" hidden>
+    <p id="admin-title"><strong>Lista de marcações desta data</strong></p>
+    <p class="hint" id="admin-hint">Descarregue a lista com o nome e o horário de cada colaborador.</p>
+    <div class="actions">
+      <button class="btn" id="export" type="button">Descarregar Excel</button>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-mine">
+    <h2 id="h-mine">As minhas consultas</h2>
+    <ul class="mylist" id="mylist"></ul>
+    <p class="empty" id="mylist-empty">Ainda não tem consultas marcadas. Escolha um horário livre acima.</p>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+  // Datas "MC" (manhã) da Planificação MC 2027
+  const ALL_DAYS = ['2027-01-15', '2027-01-29', '2027-02-12', '2027-02-26', '2027-03-12', '2027-04-02', '2027-04-16',
+    '2027-04-30', '2027-05-14', '2027-05-28', '2027-06-11', '2027-06-25', '2027-07-09', '2027-07-23', '2027-08-13',
+    '2027-08-27', '2027-09-10', '2027-09-24', '2027-10-15', '2027-11-12', '2027-11-26', '2027-12-10'];
+  const SLOTS = [];
+  for (let m = 9 * 60; m < 13 * 60; m += 30) SLOTS.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const fromIso = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const fmtLong = (s) => fromIso(s).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+  const slotEnd = (t) => { const [h, m] = t.split(':').map(Number); const e = h * 60 + m + 30; return pad(Math.floor(e / 60)) + ':' + pad(e % 60); };
+  const docId = (date, time) => date + '_' + time.replace(':', '');
+
+  const todayIso = iso(new Date());
+  const upcoming = ALL_DAYS.filter((d) => d >= todayIso);
+  const days = upcoming.length ? upcoming : ALL_DAYS.slice(-1);
+
+  const state = {
+    day: days[0], dayBookings: {}, myBookings: [], myId: null, owner: false,
+    db: null, user: null, ready: false, pending: null, busy: false, names: {},
+  };
+  let unsubDay = null;
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  function isPast(date, time) {
+    const [h, m] = time.split(':').map(Number);
+    const d = fromIso(date); d.setHours(h, m, 0, 0);
+    return d.getTime() < Date.now();
+  }
+
+  function renderDays() {
+    const wrap = $('days'); wrap.textContent = '';
+    for (const s of days) {
+      const d = fromIso(s);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'day'; b.setAttribute('aria-pressed', String(s === state.day));
+      b.innerHTML = '<span class="dow"></span><span class="num"></span><span class="mon"></span>';
+      b.querySelector('.dow').textContent = d.toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '');
+      b.querySelector('.num').textContent = d.getDate();
+      b.querySelector('.mon').textContent = d.toLocaleDateString('pt-PT', { month: 'short' }).replace('.', '');
+      b.addEventListener('click', () => selectDay(s));
+      wrap.appendChild(b);
+      if (s === state.day) requestAnimationFrame(() => b.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    }
+    $('day-label').textContent = fmtLong(state.day);
+  }
+
+  function renderSlots() {
+    const wrap = $('slots'); wrap.textContent = '';
+    for (const t of SLOTS) {
+      const bk = state.dayBookings[t];
+      const mine = bk && state.myId && bk.userId === state.myId;
+      const past = isPast(state.day, t);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<span class="time"></span><span class="state"></span>';
+      b.querySelector('.time').textContent = t;
+      let label;
+      if (mine) { b.className = 'slot mine'; label = 'A sua consulta'; }
+      else if (bk) {
+        b.className = 'slot taken' + (state.owner ? ' admin' : '');
+        label = state.owner ? (state.names[bk.userId] || 'Ocupado') : 'Ocupado';
+      } else if (past) { b.className = 'slot past'; label = 'Terminado'; }
+      else { b.className = 'slot free'; label = state.ready ? 'Livre' : '—'; }
+      if ((past && !bk) || !state.ready) b.disabled = true;
+      b.querySelector('.state').textContent = label;
+      b.setAttribute('aria-label', t + ' a ' + slotEnd(t) + ', ' + label);
+      b.addEventListener('click', () => onSlot(t));
+      wrap.appendChild(b);
+    }
+  }
+
+  function renderAdmin() {
+    const show = state.owner && state.ready;
+    $('admin').hidden = !show;
+    if (!show) return;
+    const n = SLOTS.filter((t) => state.dayBookings[t]).length;
+    const full = n === SLOTS.length;
+    $('admin').classList.toggle('full', full);
+    $('admin-title').firstChild.textContent = full
+      ? 'Todos os horários desta data estão preenchidos.'
+      : n + ' de ' + SLOTS.length + ' horários marcados nesta data.';
+  }
+
+  async function exportExcel() {
+    if (!window.XLSX) { toast('Não foi possível preparar o Excel. Recarregue a página.'); return; }
+    const dl = await window.claude.use('downloads');
+    if (!dl) { toast('A transferência de ficheiros não está disponível aqui.'); return; }
+    const ids = [...new Set(Object.values(state.dayBookings).map((v) => v.userId))];
+    await resolveNames(ids);
+    const rows = [['Data', 'Horário', 'Nome']];
+    for (const t of SLOTS) {
+      const bk = state.dayBookings[t];
+      rows.push([state.day, t + '–' + slotEnd(t), bk ? (state.names[bk.userId] || 'Colaborador') : '']);
+    }
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 12 }, { wch: 14 }, { wch: 32 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Medicina Curativa');
+    const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    try {
+      await dl.save({ filename: 'medicina-curativa-' + state.day + '.xlsx', data: new Uint8Array(data) });
+      toast('Excel descarregado.');
+    } catch (e) {
+      if (!e || e.code !== 'declined') toast('Não foi possível descarregar o Excel.');
+    }
+  }
+  $('export').addEventListener('click', exportExcel);
+
+  function renderMine() {
+    const list = $('mylist'); list.textContent = '';
+    const today = iso(new Date());
+    const items = state.myBookings.filter((b) => b.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    $('mylist-empty').hidden = items.length > 0;
+    for (const b of items) {
+      const li = document.createElement('li');
+      const when = document.createElement('span'); when.className = 'when';
+      const strong = document.createElement('strong'); strong.textContent = b.time + '–' + slotEnd(b.time);
+      when.append(strong, document.createTextNode(' · ' + fmtLong(b.date)));
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'linkbtn'; x.textContent = 'Desmarcar';
+      x.addEventListener('click', () => cancel(b.date, b.time));
+      li.append(when, x); list.appendChild(li);
+    }
+  }
+
+  function hideConfirm() { state.pending = null; $('confirm').hidden = true; }
+
+  function onSlot(t) {
+    if (!state.ready || state.busy) return;
+    const bk = state.dayBookings[t];
+    const mine = bk && bk.userId === state.myId;
+    if (bk && !mine && !state.owner) return;
+    if (!bk && isPast(state.day, t)) return;
+    state.pending = { date: state.day, time: t, action: bk ? 'cancel' : 'book' };
+    const range = t + '–' + slotEnd(t) + ', ' + fmtLong(state.day);
+    const yes = $('confirm-yes');
+    if (!bk) {
+      const already = Object.values(state.dayBookings).some((x) => x.userId === state.myId);
+      if (already) { toast('Já tem uma consulta nesta data. Desmarque-a primeiro para trocar.'); state.pending = null; return; }
+      $('confirm-text').textContent = 'Marcar a consulta das ' + range + '?';
+      yes.textContent = 'Marcar'; yes.className = 'btn';
+    } else {
+      const who = mine ? 'a sua consulta' : 'a consulta de ' + (state.names[bk.userId] || 'outro colaborador');
+      $('confirm-text').textContent = 'Desmarcar ' + who + ' das ' + range + '?';
+      yes.textContent = 'Desmarcar consulta'; yes.className = 'btn danger';
+    }
+    $('confirm').hidden = false;
+    yes.focus();
+  }
+
+  async function book(date, time) {
+    const ref = state.db.collection('bookings').doc(docId(date, time));
+    const snap = await ref.get();
+    if (snap.exists) { toast('Este horário acabou de ser marcado por outra pessoa.'); return; }
+    await ref.set({ date, time, userId: state.myId, createdAt: new Date().toISOString() });
+    toast('Consulta marcada: ' + time + ', ' + fmtLong(date));
+  }
+
+  async function cancel(date, time) {
+    if (state.busy) return;
+    state.busy = true;
+    try {
+      await state.db.collection('bookings').doc(docId(date, time)).delete();
+      toast('Consulta desmarcada.');
+    } catch (e) { toast('Não foi possível desmarcar. Tente novamente.'); }
+    finally { state.busy = false; hideConfirm(); }
+  }
+
+  $('confirm-no').addEventListener('click', hideConfirm);
+  $('confirm-yes').addEventListener('click', async () => {
+    const p = state.pending; if (!p || state.busy) return;
+    if (p.action === 'cancel') return cancel(p.date, p.time);
+    state.busy = true; $('confirm-yes').disabled = true;
+    try { await book(p.date, p.time); }
+    catch (e) { toast(e && e.code === 'not_granted' ? 'Não tem permissão para marcar nesta página.' : 'Não foi possível marcar. Tente novamente.'); }
+    finally { state.busy = false; $('confirm-yes').disabled = false; hideConfirm(); }
+  });
+
+  async function resolveNames(ids) {
+    if (!state.owner || !state.user || !ids.length) return;
+    try {
+      const ps = await state.user.profiles(ids);
+      for (const id of ids) state.names[id] = (ps[id] && ps[id].name) || 'Colaborador';
+      renderSlots();
+    } catch (e) {}
+  }
+
+  function selectDay(s) {
+    state.day = s; state.dayBookings = {}; hideConfirm();
+    renderDays(); renderSlots(); renderAdmin();
+    if (!state.db) return;
+    if (unsubDay) unsubDay();
+    unsubDay = state.db.collection('bookings').where('date', '==', s).onSnapshot((snap) => {
+      const map = {};
+      for (const d of snap.docs) { const v = d.data(); if (v && v.time) map[v.time] = v; }
+      state.dayBookings = map;
+      renderSlots(); renderAdmin();
+      resolveNames([...new Set(Object.values(map).map((v) => v.userId).filter(Boolean))]);
+    }, () => { $('status').textContent = 'Não foi possível carregar os horários.'; $('status').hidden = false; });
+  }
+
+  renderDays(); renderSlots(); renderMine();
+
+  (async () => {
+    const claude = window.claude;
+    if (!claude || !claude.use) { $('status').textContent = 'Abra esta página no Claude para marcar consultas.'; return; }
+    const timer = setTimeout(() => { if (!state.ready) $('status').textContent = 'A agenda está a demorar a responder. Recarregue a página.'; }, 10000);
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) { clearTimeout(timer); $('status').textContent = 'Inicie sessão para ver e marcar horários.'; return; }
+    state.db = db; state.user = user;
+    state.myId = await user.id();
+    state.owner = await user.isOwner();
+    clearTimeout(timer);
+    if (!state.myId) { $('status').textContent = 'Inicie sessão para marcar horários.'; return; }
+    state.ready = true;
+    $('status').hidden = true;
+    selectDay(state.day);
+    db.collection('bookings').where('userId', '==', state.myId).onSnapshot((snap) => {
+      state.myBookings = snap.docs.map((d) => d.data()).filter(Boolean);
+      renderMine();
+    });
+    setInterval(renderSlots, 60000);
+  })();
+}
+</script>
+</body>
+</html>
