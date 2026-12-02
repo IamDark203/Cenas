@@ -36,27 +36,26 @@ section { display: grid; gap: 12px; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .hint { font-size: 13px; color: var(--muted); }
 
-.days { display: flex; gap: 8px; flex-wrap: wrap; }
-.day {
-  flex: 0 0 auto; display: grid; justify-items: center; gap: 2px; min-width: 66px; padding: 10px 12px;
-  border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px;
-  font: inherit; cursor: pointer; transition: border-color .15s, background .15s;
+/* Seletor de mês e data: um só cartão, como uma página de agenda; meses e dias com a mesma forma. */
+.picker { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 14px; }
+.months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 440px) { .months { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.month, .day {
+  font: inherit; color: var(--fg); background: transparent; border: 0; border-radius: 12px; cursor: pointer;
+  display: grid; justify-items: center; align-content: center; transition: background .15s, color .15s;
 }
-.day:hover { border-color: var(--accent-line); }
+.month { min-height: 52px; padding: 6px 4px; gap: 5px; font-size: 15px; text-transform: capitalize; }
+.month .pips { display: flex; gap: 3px; height: 5px; }
+.month .pips i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-line); }
+.month:hover, .day:hover { background: var(--bg); }
+.month[aria-pressed="true"], .day[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.month[aria-pressed="true"] .pips i { background: var(--accent); }
+.divider { height: 1px; background: var(--line); margin-inline: 4px; }
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; }
+.day { min-height: 76px; padding: 8px 4px; gap: 2px; }
 .day .dow { font-size: 13px; color: var(--muted); }
-.day .num { font-family: var(--f-display); font-size: 20px; font-weight: 500; line-height: 1.1; }
-.day .mon { font-size: 13px; color: var(--muted); text-transform: lowercase; }
-.day[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.day[aria-pressed="true"] .dow, .day[aria-pressed="true"] .mon { color: var(--accent); }
-
-.months { display: flex; gap: 6px; flex-wrap: wrap; }
-.month {
-  font: inherit; font-size: 14px; padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-transform: capitalize;
-  transition: border-color .15s, background .15s;
-}
-.month:hover { border-color: var(--accent-line); }
-.month[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.day .num { font-family: var(--f-display); font-size: 26px; font-weight: 500; line-height: 1.1; }
+.day[aria-pressed="true"] .dow { color: var(--accent); }
 
 .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 520px) { .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -128,8 +127,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <h2 id="h-day">Mês e data</h2>
       <span class="hint" id="day-label"></span>
     </div>
-    <div class="months" id="months" role="group" aria-label="Escolher mês"></div>
-    <div class="days" id="days" role="group" aria-label="Escolher data"></div>
+    <div class="picker">
+      <div class="months" id="months" role="group" aria-label="Escolher mês"></div>
+      <div class="divider"></div>
+      <div class="days" id="days" role="group" aria-label="Escolher data"></div>
+    </div>
   </section>
 
   <section aria-labelledby="h-slots">
@@ -215,7 +217,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     for (const m of months) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'month'; b.setAttribute('aria-pressed', String(m === state.month));
-      b.textContent = fromIso(m + '-01').toLocaleDateString('pt-PT', { month: 'long' });
+      const name = fromIso(m + '-01').toLocaleDateString('pt-PT', { month: 'long' });
+      const count = days.filter((d) => monthOf(d) === m).length;
+      b.innerHTML = '<span></span><span class="pips">' + '<i></i>'.repeat(count) + '</span>';
+      b.firstChild.textContent = name.slice(0, 3);
+      b.setAttribute('aria-label', name + ', ' + count + (count === 1 ? ' data' : ' datas'));
       b.addEventListener('click', () => selectMonth(m));
       wrap.appendChild(b);
     }
@@ -234,10 +240,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       const d = fromIso(s);
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'day'; b.setAttribute('aria-pressed', String(s === state.day));
-      b.innerHTML = '<span class="dow"></span><span class="num"></span><span class="mon"></span>';
-      b.querySelector('.dow').textContent = d.toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '');
+      b.innerHTML = '<span class="dow"></span><span class="num"></span>';
+      b.querySelector('.dow').textContent = d.toLocaleDateString('pt-PT', { weekday: 'long' }).split('-')[0];
       b.querySelector('.num').textContent = d.getDate();
-      b.querySelector('.mon').textContent = d.toLocaleDateString('pt-PT', { month: 'short' }).replace('.', '');
+      b.setAttribute('aria-label', fmtLong(s));
       b.addEventListener('click', () => selectDay(s));
       wrap.appendChild(b);
     }
